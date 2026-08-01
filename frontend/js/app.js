@@ -2,6 +2,8 @@
  * BankingAI - Shared JavaScript utilities
  */
 
+const API_BASE_URL = typeof BACKEND_URL !== "undefined" && BACKEND_URL ? BACKEND_URL.replace(/\/$/, "") : window.location.origin;
+
 const API = {
     token: localStorage.getItem("token"),
     username: localStorage.getItem("username"),
@@ -25,14 +27,22 @@ const API = {
     },
 
     headers() {
-        return {
+        const headers = {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${this.token}`,
         };
+        if (this.token) {
+            headers.Authorization = `Bearer ${this.token}`;
+        }
+        return headers;
     },
 
     async request(url, options = {}) {
-        const response = await fetch(url, {
+        const backendUrl = API_BASE_URL.replace(/\/$/, "");
+        const requestUrl = url.match(/^https?:\/\//i)
+            ? url
+            : `${backendUrl}${url}`;
+
+        const response = await fetch(requestUrl, {
             ...options,
             headers: { ...this.headers(), ...options.headers },
         });
@@ -43,9 +53,25 @@ const API = {
             return null;
         }
 
-        const data = await response.json();
+        const contentType = response.headers.get("content-type") || "";
+        let data;
+
+        if (contentType.includes("application/json")) {
+            data = await response.json();
+        } else {
+            const text = await response.text();
+            try {
+                data = JSON.parse(text);
+            } catch {
+                if (!response.ok) {
+                    throw new Error(text || "Request failed");
+                }
+                throw new Error("Unexpected response format from server");
+            }
+        }
+
         if (!response.ok) {
-            throw new Error(data.detail || "Request failed");
+            throw new Error(data.detail || data.error || JSON.stringify(data));
         }
         return data;
     },

@@ -84,6 +84,15 @@ uvicorn backend.main:app --reload --host 0.0.0.0 --port 8000
 
 Open **http://localhost:8000** in your browser.
 
+## Render Deployment
+
+This repo can be deployed as a frontend web service on Render. It serves the UI pages and forwards API requests to a separate backend service.
+
+1. Add a `BACKEND_URL` environment variable on Render, for example:
+   - `https://your-backend-service.onrender.com`
+2. Make sure the backend service is deployed separately and reachable from the frontend site.
+3. Use `uvicorn main:app --host 0.0.0.0 --port $PORT` as the start command.
+
 ## API Endpoints
 
 | Method | Endpoint        | Description              |
