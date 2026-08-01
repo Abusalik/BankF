@@ -10,9 +10,9 @@
 <body>
     <button class="menu-toggle" id="menuToggle">&#9776;</button>
     <script>
-        const BACKEND_URL = "{{ backend_url | default('') }}";
+        window.__BACKEND_URL__ = "{{ backend_url | default('') }}";
     </script>
-    
+    <script src="/frontend/js/config.js"></script>
 
     <div class="app-layout">
         <aside class="sidebar" id="sidebar">
